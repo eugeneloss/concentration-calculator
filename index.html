@@ -1,58 +1,231 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#111827" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Concentration">
-  <title>Liquid Concentration</title>
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="icon" type="image/png" href="icons/icon-192.png">
-  <link rel="stylesheet" href="style.css">
-  <script src="calculator.js" defer></script>
-  <script src="app.js" defer></script>
-</head>
-<body>
-<main class="app">
-  <header><div class="brand"><img src="icons/icon-192.png" alt="" width="44" height="44"><div><h1>Concentration</h1><p>Liquid mixing calculator</p></div></div><button type="button" id="reset" class="reset" aria-label="Reset to default values" title="Reset to default values"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 1 2.6 6.4M3 12V5m0 7h7"/></svg></button></header>
-  <section class="panel result" aria-labelledby="result-label">
-    <h2 id="result-label">Final concentration</h2>
-    <output id="result" aria-live="polite" aria-atomic="true">9%</output>
-    <p id="change">−3 percentage points</p>
-    <span class="assumption">Calculated for a full tank</span>
-  </section>
-  <section class="panel controls" aria-label="Calculation parameters">
-    <div class="field capacity"><div><label for="capacity">Tank capacity</label><p class="hint">Nominal maximum volume</p></div><div class="numeric"><input id="capacity" type="text" inputmode="decimal" value="3000" autocomplete="off" aria-label="Tank capacity in litres"><span>L</span></div></div>
-    <div class="field slider-field">
-      <div class="field"><label for="current">Current concentration</label><div class="numeric"><input id="current" type="text" inputmode="decimal" value="12" autocomplete="off" aria-label="Current concentration in percent"><span>%</span></div></div>
-      <input id="current-range" type="range" min="0" max="100" step="any" value="12" aria-label="Current concentration slider" class="blue">
-      <div class="ticks"><span>0%</span><span>50%</span><span>100%</span></div>
-    </div>
-    <div class="field slider-field">
-      <div class="field"><label for="volume">Added volume</label><div class="numeric"><input id="volume" type="text" inputmode="decimal" value="750" autocomplete="off" aria-label="Added volume in litres"><span>L</span></div></div>
-      <input id="volume-range" type="range" min="0" max="2999.99" step="any" value="750" aria-label="Added volume slider" class="teal">
-      <div class="ticks"><span>0 L</span><span id="volume-mid">1,500 L</span><span id="volume-max">3,000 L</span></div>
-    </div>
-    <div class="field slider-field">
-      <div class="field"><label for="added">Added concentration</label><div class="numeric"><input id="added" type="text" inputmode="decimal" value="0" autocomplete="off" aria-label="Added concentration in percent"><span>%</span></div></div>
-      <input id="added-range" type="range" min="0" max="100" step="any" value="0" aria-label="Added concentration slider" class="teal">
-      <div class="ticks"><span>0%</span><span>50%</span><span>100%</span></div>
-    </div>
-    <p id="error" class="error" role="alert" hidden></p>
-  </section>
-  <section class="panel composition" aria-labelledby="composition-label">
-    <h2 id="composition-label">Tank composition <span id="fill-share">25% added</span></h2>
-    <div id="tank" class="tank" role="img" aria-label="2,250 litres existing, 750 litres added">
-      <div class="existing" id="existing-bar" style="width:75%"></div><div class="addition" id="added-bar" style="width:25%"></div>
-    </div>
-    <div class="legend"><div><span class="dot blue-dot"></span><span>Existing (inferred)</span><strong id="existing-volume">2,250 L</strong></div><div><span class="dot teal-dot"></span><span>Added</span><strong id="added-volume">750 L</strong></div></div>
-    <div class="limits"><h2>Achievable concentration</h2><p class="hint">At this added volume, varying its concentration from 0–100%.</p><div class="limit-values"><div><span>Minimum</span><strong id="minimum">9%</strong></div><div><span>Maximum</span><strong id="maximum">34%</strong></div></div><div id="interval" class="interval" aria-hidden="true"><div id="interval-fill"></div><div id="interval-marker"></div></div><div class="ticks"><span>0%</span><span>100%</span></div></div>
-  </section>
-  <footer><p id="offline-status" role="status">Preparing offline access…</p><p>v1.0.0 · No accounts or tracking</p><details><summary>Calculation method</summary><p>Final = current + (added volume ÷ tank capacity) × (added concentration − current).</p><p>Assumes a full tank after filling, a homogeneous mixture, compatible volume-based concentrations and additive volumes. This is a model, not a measurement of the actual liquid level.</p></details></footer>
-</main>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta
+      name="theme-color"
+      content="#111827"
+      media="(prefers-color-scheme: dark)"
+    />
+    <meta
+      name="theme-color"
+      content="#f4f6fa"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Concentration" />
+    <title>Liquid Concentration</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" href="icons/icon-192.png" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="calculator.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+
+  <body>
+    <main class="app">
+      <header>
+        <div class="brand">
+          <img src="icons/icon-192.png" alt="" width="44" height="44" />
+          <div>
+            <h1>Concentration</h1>
+            <p>Liquid mixing calculator</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          id="reset"
+          class="reset"
+          aria-label="Reset to default values"
+          title="Reset to default values"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3 12a9 9 0 1 1 2.6 6.4M3 12V5m0 7h7" />
+          </svg>
+        </button>
+      </header>
+      <section class="panel result" aria-labelledby="result-label">
+        <h2 id="result-label">Final concentration</h2>
+        <output id="result" aria-live="polite" aria-atomic="true">9%</output>
+        <p id="change">−3 percentage points</p>
+        <span class="assumption">Calculated for a full tank</span>
+      </section>
+      <section class="panel controls" aria-label="Calculation parameters">
+        <div class="field capacity">
+          <div>
+            <label for="capacity">Tank capacity</label>
+            <p class="hint">Nominal maximum volume</p>
+          </div>
+          <div class="numeric">
+            <input
+              id="capacity"
+              type="text"
+              inputmode="decimal"
+              value="3000"
+              autocomplete="off"
+              aria-label="Tank capacity in litres"
+            /><span>L</span>
+          </div>
+        </div>
+        <div class="field slider-field">
+          <div class="field">
+            <label for="current">Current concentration</label>
+            <div class="numeric">
+              <input
+                id="current"
+                type="text"
+                inputmode="decimal"
+                value="12"
+                autocomplete="off"
+                aria-label="Current concentration in percent"
+              /><span>%</span>
+            </div>
+          </div>
+          <input
+            id="current-range"
+            type="range"
+            min="0"
+            max="100"
+            step="any"
+            value="12"
+            aria-label="Current concentration slider"
+            class="blue"
+          />
+          <div class="ticks">
+            <span>0%</span><span>50%</span><span>100%</span>
+          </div>
+        </div>
+        <div class="field slider-field">
+          <div class="field">
+            <label for="volume">Added volume</label>
+            <div class="numeric">
+              <input
+                id="volume"
+                type="text"
+                inputmode="decimal"
+                value="750"
+                autocomplete="off"
+                aria-label="Added volume in litres"
+              /><span>L</span>
+            </div>
+          </div>
+          <input
+            id="volume-range"
+            type="range"
+            min="0"
+            max="2999.99"
+            step="any"
+            value="750"
+            aria-label="Added volume slider"
+            class="teal"
+          />
+          <div class="ticks">
+            <span>0 L</span><span id="volume-mid">1,500 L</span
+            ><span id="volume-max">3,000 L</span>
+          </div>
+        </div>
+        <div class="field slider-field">
+          <div class="field">
+            <label for="added">Added concentration</label>
+            <div class="numeric">
+              <input
+                id="added"
+                type="text"
+                inputmode="decimal"
+                value="0"
+                autocomplete="off"
+                aria-label="Added concentration in percent"
+              /><span>%</span>
+            </div>
+          </div>
+          <input
+            id="added-range"
+            type="range"
+            min="0"
+            max="100"
+            step="any"
+            value="0"
+            aria-label="Added concentration slider"
+            class="teal"
+          />
+          <div class="ticks">
+            <span>0%</span><span>50%</span><span>100%</span>
+          </div>
+        </div>
+        <p id="error" class="error" role="alert" hidden></p>
+      </section>
+      <section class="panel composition" aria-labelledby="composition-label">
+        <h2 id="composition-label">
+          Tank composition <span id="fill-share">25% added</span>
+        </h2>
+        <div
+          id="tank"
+          class="tank"
+          role="img"
+          aria-label="2,250 litres existing, 750 litres added"
+        >
+          <div class="existing" id="existing-bar" style="width: 75%"></div>
+          <div class="addition" id="added-bar" style="width: 25%"></div>
+        </div>
+        <div class="legend">
+          <div>
+            <span class="dot blue-dot"></span><span>Existing (inferred)</span
+            ><strong id="existing-volume">2,250 L</strong>
+          </div>
+          <div>
+            <span class="dot teal-dot"></span><span>Added</span
+            ><strong id="added-volume">750 L</strong>
+          </div>
+        </div>
+        <div class="limits">
+          <h2>Achievable concentration</h2>
+          <p class="hint">
+            At this added volume, varying its concentration from 0–100%.
+          </p>
+          <div class="limit-values">
+            <div><span>Minimum</span><strong id="minimum">9%</strong></div>
+            <div><span>Maximum</span><strong id="maximum">34%</strong></div>
+          </div>
+          <div id="interval" class="interval" aria-hidden="true">
+            <div id="interval-fill"></div>
+            <div id="interval-marker"></div>
+          </div>
+          <div class="ticks"><span>0%</span><span>100%</span></div>
+        </div>
+      </section>
+      <footer>
+        <p id="offline-status" role="status">Preparing offline access…</p>
+        <p>v1.0.0 · No accounts or tracking</p>
+        <details>
+          <summary>Calculation method</summary>
+          <p>
+            Final = current + (added volume ÷ tank capacity) × (added
+            concentration − current).
+          </p>
+          <p>
+            Assumes a full tank after filling, a homogeneous mixture, compatible
+            volume-based concentrations and additive volumes. This is a model,
+            not a measurement of the actual liquid level.
+          </p>
+        </details>
+      </footer>
+    </main>
+    <p style="text-align: center; opacity: 0.5; font-size: 12px">
+      Version 1.0.1
+    </p>
+  </body>
 </html>
