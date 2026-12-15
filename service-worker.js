@@ -1,6 +1,6 @@
 'use strict';
 // Increment the version for every release that changes a cached asset.
-const CACHE = 'liquid-concentration-v1.0.1';
+const CACHE = 'liquid-concentration-v1.0.2';
 const PREFIX = 'liquid-concentration-';
 const ASSETS = ['./','./index.html','./style.css','./calculator.js','./app.js','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/apple-touch-icon.png'];
 self.addEventListener('install', event => {
