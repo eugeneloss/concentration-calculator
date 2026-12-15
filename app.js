@@ -47,14 +47,13 @@ function render() {
   else if (!vOK) error = 'Added volume must be 0 or more, and less than tank capacity.';
   $('error').hidden = !error; $('error').textContent = error;
   if (error) {
-    ['result','change','fill-share','existing-volume','added-volume','minimum','maximum'].forEach(id => $(id).textContent = '—');
+    ['result','fill-share','existing-volume','added-volume','minimum','maximum'].forEach(id => $(id).textContent = '—');
     $('existing-bar').style.width = $('added-bar').style.width = '0%';
     $('tank').setAttribute('aria-label','Invalid input'); $('interval').hidden = true;
     return;
   }
   const r = Concentration.calculate(capacity,current,volume,added);
   $('result').textContent = pct(r.final);
-  $('change').textContent = `${r.change > .0000001 ? '+' : ''}${display(r.change)} percentage points`;
   $('fill-share').textContent = `${pct(r.fraction*100)} added`;
   $('existing-bar').style.width = `${100*(1-r.fraction)}%`; $('added-bar').style.width = `${100*r.fraction}%`;
   $('existing-volume').textContent = litres(r.existing); $('added-volume').textContent = litres(volume);
